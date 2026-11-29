@@ -1,0 +1,6 @@
+{
+  "title": "Skills",
+  "root": "kit/crew/map/skills.md",
+  "port": 7800,
+  "sources": {"": "."}
+}

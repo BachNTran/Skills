@@ -199,6 +199,9 @@ def check(cfg: dict) -> int:
                 problems.append(f"{doc}: block `{block}` opens `{target}`, which is not in the site")
             elif target not in seen:
                 queue.append(target)
+    if root not in files and any((repo / root).is_file() for repo in cfg["sources"].values()):
+        print(f"`{root}` is on disk but not git-tracked. The map shows tracked files only: `git add` the new pages first.")
+        return 1
     if seen.get(root) is None:
         print(f"no map: `{root}` has no '## Subsystems and interactions' flowchart, and no side file "
               f"({', '.join(side_files(root))}). Run `sysmap.py init`.")

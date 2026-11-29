@@ -14,3 +14,7 @@
 ### 2026-11-28-7a41 · v1 · kit · AI
 - Added crew skill `system-map` (kit/crew/skills/system-map): the interactive, zoomable system map of one or more repos. Ships the engine page (`assets/system-map.html`, ELK layout bundled), `scripts/sysmap.py` (init, check, build, up; standard library; serves the map in front of the wiki skill), the flowchart format (`references/map-data.md`) and tests. The engine was built in the system-docs repo and is generalised here: title, top doc, wire kinds and legend come from `.sysmap.json`. Why: the map lived in one repo only, so a new project could not get the same map.
 - Added `kit/crew/install-skills.sh`: copies the crew skills to `~/.claude/skills` (the crew pack was copied by hand until now).
+
+### 2026-11-28-7a42 · v1 · kit · AI
+- Added the Skills map (`kit/crew/map/`, `.sysmap.json`): a landing of six blocks and six short pages with their levels: build a module (modgate and the crew, step by step), reliable results (what Claude must do every time), maps and diagrams, make a system map (the steps), review and audit, voice and thinking. See it with `sysmap.py up` in this repo; System Docs shows it under "skills".
+- `sysmap.py check` says when the top page is on disk but not git-tracked.
