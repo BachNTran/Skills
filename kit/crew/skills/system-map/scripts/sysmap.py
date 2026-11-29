@@ -205,6 +205,11 @@ def check(cfg: dict) -> int:
             continue
         lv = seen[doc] = level(files, doc)
         if lv is None:
+            for f in [x for x in side_files(doc) if x in files] + [doc]:
+                if f in files and (f != doc or re.search(r"^## Subsystems and interactions", files[f], re.M)):
+                    problems.append(f"{f}: has no readable flowchart. It needs a '## Subsystems and interactions' heading, "
+                                    f"then a closed ```mermaid block that starts with `flowchart`")
+                    break
             continue
         for block, target in lv["opens"].items():
             if target not in files:
@@ -231,6 +236,10 @@ def check(cfg: dict) -> int:
             problems.append(f"{doc}: the landing has {lv['wires']} wires; keep the landing to grouped blocks, no wires")
         if doc == root and lv["blocks"] > 12:
             problems.append(f"{doc}: the landing has {lv['blocks']} blocks; aim for about nine")
+    for f in sorted(files):
+        if f.endswith(".map.md") and not any(f in side_files(d) for d in seen):
+            problems.append(f"{f}: no block opens its page, so the map never shows this level. Add a `click` line "
+                            f"to the level above, or delete the file")
     leaves = [d for d, lv in seen.items() if lv is None]
     print(f"{sum(1 for lv in seen.values() if lv)} levels, {len(leaves)} pages without a level of their own")
     for p in problems:
@@ -301,12 +310,12 @@ def up(cfg: dict, site: Path, port: int) -> int:
     if not WIKI.is_file():
         print(f"the wiki skill is missing: {WIKI}. Install it beside this skill (same skills folder).")
         return 1
-    print("site:", build(cfg, site))
+    print("site:", build(cfg, site), flush=True)
     wiki = subprocess.Popen([sys.executable, str(WIKI), "serve", str(site), "--data-dir", str(site.with_name("index")),
                              "--port", str(port + 1)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     threading.Thread(target=lambda: [(time.sleep(900), build(cfg, site)) for _ in iter(int, 1)], daemon=True).start()
     server = front(cfg, port, port + 1)
-    print(f"map:  http://127.0.0.1:{port}/map      docs: http://127.0.0.1:{port}/docs")
+    print(f"map:  http://127.0.0.1:{port}/map      docs: http://127.0.0.1:{port}/docs", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -316,14 +325,14 @@ def up(cfg: dict, site: Path, port: int) -> int:
     return 0
 
 
-def init(root: Path) -> int:
+def init(root: Path, port: int = 7790) -> int:
     cfg_file, landing = root / ".sysmap.json", root / "README.map.md"
     if not cfg_file.exists():
-        cfg_file.write_text(json.dumps({"title": root.name, "root": "README.md", "port": 7790, "sources": {"": "."}}, indent=2) + "\n")
+        cfg_file.write_text(json.dumps({"title": root.name, "root": "README.md", "port": port, "sources": {"": "."}}, indent=2) + "\n")
         print("wrote", cfg_file)
     if not landing.exists() and not (root / "map/README.map.md").exists():
         landing.write_text(LANDING.format(title=root.name))
-        print("wrote", landing, "(edit it: your blocks, your groups, your click targets)")
+        print("wrote", landing, "(replace the example blocks with yours; write each page a `click` line names, e.g. docs/<part>.md)")
     if not (root / "README.md").exists():
         (root / "README.md").write_text(f"# {root.name}\n\nWhat this system is, in a few lines.\n")
         print("wrote", root / "README.md")
@@ -339,7 +348,7 @@ def main() -> int:
     a = ap.parse_args()
     root = Path(a.dir).resolve()
     if a.cmd == "init":
-        return init(root)
+        return init(root, a.port or 7790)
     cfg = load(root)
     site = Path(a.site).resolve() if a.site else Path.home() / ".local/share/system-map" / root.name / "site"
     if a.cmd == "check":

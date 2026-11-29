@@ -107,3 +107,19 @@ def test_a_plain_folder_gives_pages_and_pictures_only_and_nested_repos_their_tra
     copied = {str(p.relative_to(site)) for p in site.rglob("*") if p.is_file()}
     assert "secrets.yaml" not in copied and "svc/untracked.yaml" not in copied and ".env" not in copied
     assert {"docs/a.md", "svc/svc.md", "svc/tracked.yaml"} <= copied
+
+
+def test_check_flags_a_broken_flowchart_and_a_level_nothing_opens(tmp_path):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    assert sysmap.init(tmp_path, 7860) == 0
+    assert json.loads((tmp_path / ".sysmap.json").read_text())["port"] == 7860
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/app.md").write_text("# app\n")
+    (tmp_path / "docs/host.md").write_text("# host\n")
+    (tmp_path / "docs/app.map.md").write_text("## Subsystems and interactions\n```mermaid\nflowchart LR\n  a --> b\n")  # fence never closed
+    (tmp_path / "docs/lost.map.md").write_text("## Subsystems and interactions\n```mermaid\nflowchart LR\n  a --> b\n```\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    out = subprocess.run([sys.executable, str(SKILL / "scripts/sysmap.py"), "check", str(tmp_path)], capture_output=True, text=True)
+    assert out.returncode == 1
+    assert "FIX docs/app.map.md: has no readable flowchart" in out.stdout
+    assert "FIX docs/lost.map.md: no block opens its page" in out.stdout

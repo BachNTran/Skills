@@ -13,12 +13,17 @@ Needs: Python 3.10+, git, and the **wiki** skill in the same skills folder (it s
 
 ## Do this
 1. `S init` in the project (or in a folder that sits above several repos). It writes `.sysmap.json` and a starter
-   landing `README.map.md`. For several repos, list them under `sources` in `.sysmap.json`.
+   landing `README.map.md`. For several repos, list them under `sources` in `.sysmap.json`. Port 7790 taken:
+   `S init --port <n>`.
 2. Write the landing (`README.map.md`): the projects or main parts only, in groups, no wires. About nine blocks.
-3. For each block, write the page it opens and that page's level: a `## Subsystems and interactions` flowchart, in
-   the page or in a side file. Format and placement: `references/map-data.md`. Read it before writing any level.
+   Replace the starter's example blocks and `click` lines; they point at pages that do not exist.
+3. For each block, write the page it opens (`docs/<part>.md` is a good place) and that page's level: a
+   `## Subsystems and interactions` flowchart, in the page or in a side file (`docs/server.md` keeps its level in
+   `docs/server.map.md`). The map reaches a page only through a `click` line in the level above it.
+   Format and placement: `references/map-data.md`. Read it before writing any level.
 4. `S check`. Fix every `FIX` line. It reads the levels the way the engine does and needs no browser.
-5. `S up`. Give the person the two links it prints. The map is at `/map`, the docs at `/docs`.
+5. `S up`. It runs until stopped, so start it in the background. Give the person the two links it prints. The map
+   is at `/map`, the docs at `/docs`. `up` starts the wiki skill's server itself, on the next port.
 
 ## Rules for a map a person can read
 - **Landing:** blocks in groups, **no wires**, no devices. It answers "what is there", nothing else.
