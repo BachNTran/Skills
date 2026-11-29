@@ -12,7 +12,9 @@ upstream commit and hashed in `kit/crew/vendor.lock.json`. They sit flat in `kit
 | `graphify` (+ 8 references) | Graphify-Labs/graphify @ 565b22b | Apache-2.0 | yes |
 | `grilling`, `grill-me` | mattpocock/skills @ 49dd158 | MIT | grilling: yes |
 
-Our own skills, not vendored: `caveman-plus`, `crew`, `wiki`.
+Our own skills, not vendored: `caveman-plus`, `crew`, `wiki`, `system-map`. `system-map` ships one third-party file, `assets/vendor/elk.bundled.js` (Eclipse Layout Kernel, elkjs, EPL-2.0, licence beside it), unchanged.
+
+Install on a machine: `kit/crew/install-skills.sh` copies the skills to `~/.claude/skills`.
 
 ## How the review was done
 1. Fetched raw files with `gh api` at the pinned commit into a quarantine folder outside the repo.
