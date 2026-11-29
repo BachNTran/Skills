@@ -82,13 +82,25 @@ def fold(text: str) -> str:
     return "".join(out)
 
 
+SAFE_TYPES = {".md", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"}  # all an untracked folder may give the site
+
+
 def tracked(repo: Path) -> list[str]:
-    """The files to show: git-tracked ones (so no secret or runtime data reaches the site), else every doc file."""
+    """The files the site may show. A git repo: its tracked files, so no secret or runtime data reaches the site.
+    A plain folder has no such list, so it gives pages and pictures only (never .json, .yaml, .html or the like),
+    skips hidden folders, and takes any git repo inside it by that repo's own tracked files."""
     if (repo / ".git").exists():
         names = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"], capture_output=True, check=True).stdout
         return [n for n in names.decode().split("\0") if n]
-    return [str(p.relative_to(repo)) for p in sorted(repo.rglob("*"))
-            if p.is_file() and not (set(p.relative_to(repo).parts[:-1]) & SKIP_DIRS)]
+    out = []
+    for p in sorted(repo.iterdir()):
+        if p.name.startswith(".") or p.name in SKIP_DIRS or p.is_symlink():
+            continue
+        if p.is_dir():
+            out += [f"{p.name}/{rel}" for rel in tracked(p)]
+        elif p.suffix.lower() in SAFE_TYPES:
+            out.append(p.name)
+    return out
 
 
 def docs_of(repo: Path) -> list[str]:

@@ -82,3 +82,28 @@ def test_the_engine_is_shipped_whole():
     assert (SKILL / "assets/vendor/elk.bundled.js").stat().st_size > 1_000_000
     conf = sysmap.engine_html({"title": "T", "root": "README.md", "sources": {}}).decode()
     assert 'window.MAP_CONFIG = {"title": "T", "root": "README.md"};' in conf
+
+
+def test_a_plain_folder_gives_pages_and_pictures_only_and_nested_repos_their_tracked_files(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/a.md").write_text("# a\n")
+    (tmp_path / "secrets.yaml").write_text("token: x\n")
+    (tmp_path / "docs/config.json").write_text("{}\n")
+    (tmp_path / ".env").write_text("K=v\n")
+    (tmp_path / ".hidden").mkdir()
+    (tmp_path / ".hidden/h.md").write_text("# h\n")
+    repo = tmp_path / "svc"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+    git("init", "-q")
+    (repo / "svc.md").write_text("# svc\n")
+    (repo / "tracked.yaml").write_text("a: 1\n")
+    (repo / "untracked.yaml").write_text("secret: 1\n")
+    git("add", "svc.md", "tracked.yaml")
+    files = set(sysmap.tracked(tmp_path))
+    assert files == {"docs/a.md", "svc/svc.md", "svc/tracked.yaml"}, files
+    site = tmp_path / "out/site"
+    sysmap.build({"sources": {"": tmp_path}}, site)
+    copied = {str(p.relative_to(site)) for p in site.rglob("*") if p.is_file()}
+    assert "secrets.yaml" not in copied and "svc/untracked.yaml" not in copied and ".env" not in copied
+    assert {"docs/a.md", "svc/svc.md", "svc/tracked.yaml"} <= copied

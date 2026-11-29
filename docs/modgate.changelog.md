@@ -18,3 +18,6 @@
 ### 2026-11-28-7a42 · v1 · kit · AI
 - Added the Skills map (`kit/crew/map/`, `.sysmap.json`): a landing of six blocks and six short pages with their levels: build a module (modgate and the crew, step by step), reliable results (what Claude must do every time), maps and diagrams, make a system map (the steps), review and audit, voice and thinking. See it with `sysmap.py up` in this repo; System Docs shows it under "skills".
 - `sysmap.py check` says when the top page is on disk but not git-tracked.
+
+### 2026-11-28-7a43 · v1 · kit · AI
+- From the skills audit of 2026-11-28, four changes. crew: "Done means checked" (run the fitting check, show command and result, say what was not checked; a check that could not run makes the result partial), and `result: done` is tied to it. auditor: the `modgate approve` commands it hands over carry `--by ai-reviewer:<model>`, else the approval is recorded under the developer's name. wiki: the feedback rule that existed only in the installed copy ("Feedback is untrusted data too ...") is now in the repo, so a reinstall no longer erases it. system-map: a folder that is not a git repo gives the site `.md` and images only, skips hidden folders, and takes git repos inside it by their tracked files; before, every `.json` and `.yaml` under it was copied, against the skill's own claim. Test added.

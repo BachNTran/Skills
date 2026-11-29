@@ -45,7 +45,7 @@ Needs: Python 3.10+, git, and the **wiki** skill in the same skills folder (it s
 ## Config (`.sysmap.json`)
 `title` · `root` (top doc, default `README.md`) · `port` (default 7790; the wiki takes port+1) · `sources`
 (site folder to repo path; `""` is the top) · optional `security`, `wires`, `legend` (see the reference).
-Only git-tracked files are copied into the site, so secrets and runtime data never reach it.
+From a git repo only tracked files are copied into the site, so secrets and runtime data never reach it. A folder that is not a git repo gives pages and pictures only (`.md` and images), skips hidden folders, and takes each git repo inside it by that repo's tracked files. New pages in a git repo must be `git add`ed before `S check` or `S up` can see them.
 
 ## Keep it running (optional)
 `S up` runs until stopped. To start it at boot, wrap it in a user service; an example with a NetBird forward is in
